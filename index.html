@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luno Health — Brand & Digital Redesign</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syncopate', 'sans-serif'],
+                        body: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#F2EDE8',
+                        sage: { DEFAULT: '#8B9D83', light: '#A8B8A1', dark: '#6B7D63' },
+                        charcoal: '#0A0A0A',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <style>
+        :root {
+            --c-charcoal: #0A0A0A;
+            --c-cream: #F2EDE8;
+            --c-sage: #8B9D83;
+            --c-sage-light: #A8B8A1;
+            --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { font-family: 'Manrope', sans-serif; background: var(--c-charcoal); color: var(--c-cream); }
+        body { overflow-x: hidden; }
+        ::selection { background: var(--c-sage); color: var(--c-charcoal); }
+        .font-display { font-family: 'Syncopate', sans-serif; }
+
+        /* Preloader */
+        .preloader { position: fixed; inset: 0; z-index: 9999; background: var(--c-charcoal); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px; }
+        .preloader-text { font-family: 'Syncopate', sans-serif; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--c-cream); }
+        .preloader-bar-track { width: 200px; height: 1px; background: rgba(242,237,232,0.15); position: relative; overflow: hidden; }
+        .preloader-bar { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--c-sage); }
+
+        /* Noise */
+        .noise { position: fixed; inset: 0; z-index: 9000; opacity: 0.035; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+
+        /* Wrapper */
+        .wrapper { position: relative; z-index: 20; background: var(--c-charcoal); will-change: transform; }
+
+        /* Section labels */
+        .section-label { font-family: 'Syncopate', sans-serif; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--c-sage); }
+
+        /* Light page sections */
+        .light-page { background: var(--c-cream); color: var(--c-charcoal); }
+        .light-page .section-label { color: var(--c-sage-dark, #6B7D63); }
+        .light-page ::selection { background: var(--c-sage); color: #fff; }
+
+        /* Divider */
+        .section-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(139,157,131,0.3), transparent); margin: 0 auto; max-width: 1200px; }
+
+        /* Hero blend */
+        .hero-bg { position: absolute; inset: 0; z-index: 1; }
+        .hero-bg img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.35); transform: scale(1.1); }
+        .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.6) 60%, rgba(10,10,10,1) 100%); }
+
+        /* Light hero */
+        .light-hero-bg { position: absolute; inset: 0; z-index: 1; }
+        .light-hero-bg img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7) saturate(0.8); transform: scale(1.1); }
+        .light-hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(242,237,232,0.5) 0%, rgba(242,237,232,0.85) 60%, rgba(242,237,232,1) 100%); }
+
+        /* Service cards */
+        .service-card { border: 1px solid rgba(242,237,232,0.08); padding: 40px; transition: all 0.5s var(--ease-out); cursor: pointer; position: relative; overflow: hidden; }
+        .service-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--c-sage); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-out); }
+        .service-card:hover { border-color: rgba(139,157,131,0.3); background: rgba(139,157,131,0.03); }
+        .service-card:hover::before { transform: scaleX(1); }
+
+        /* Light service cards */
+        .light-service-card { border: 1px solid rgba(10,10,10,0.08); padding: 40px; transition: all 0.5s var(--ease-out); cursor: pointer; position: relative; overflow: hidden; background: #fff; }
+        .light-service-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--c-sage); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-out); }
+        .light-service-card:hover { border-color: rgba(139,157,131,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.06); }
+        .light-service-card:hover::before { transform: scaleX(1); }
+
+        /* FAQ */
+        .faq-item { border-bottom: 1px solid rgba(242,237,232,0.1); }
+        .light-page .faq-item { border-bottom-color: rgba(10,10,10,0.1); }
+        .faq-question { cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 24px 0; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s var(--ease-out), padding 0.5s var(--ease-out); padding-bottom: 0; }
+        .faq-item.active .faq-answer { max-height: 300px; padding-bottom: 24px; }
+        .faq-icon { transition: transform 0.4s var(--ease-out); }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+        /* Rollout mockups */
+        .biz-card { width: 340px; height: 200px; border-radius: 12px; position: relative; overflow: hidden; }
+        .sticker-mock { width: 200px; height: 200px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; }
+        .aframe-mock { width: 280px; height: 400px; position: relative; }
+        .aframe-panel { width: 130px; height: 400px; position: absolute; top: 0; }
+        .aframe-left { left: 0; transform: perspective(600px) rotateY(8deg); transform-origin: right center; }
+        .aframe-right { right: 0; transform: perspective(600px) rotateY(-8deg); transform-origin: left center; }
+
+        /* Social grid */
+        .social-tile { aspect-ratio: 1; position: relative; overflow: hidden; border-radius: 4px; }
+        .social-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-out); }
+        .social-tile:hover img { transform: scale(1.05); }
+
+        /* YT thumbnail */
+        .yt-thumb { aspect-ratio: 16/9; position: relative; overflow: hidden; border-radius: 8px; cursor: pointer; }
+        .yt-thumb img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); transition: filter 0.4s; }
+        .yt-thumb:hover img { filter: brightness(0.65); }
+        .yt-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .yt-thumb:hover .yt-play { background: rgba(255,255,255,0.25); transform: translate(-50%, -50%) scale(1.05); }
+
+        /* Scroll indicator */
+        @keyframes scrollBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+        .scroll-indicator { animation: scrollBounce 2s ease-in-out infinite; }
+
+        /* Process step line */
+        .process-line { position: absolute; left: 15px; top: 30px; bottom: 0; width: 1px; background: rgba(10,10,10,0.1); }
+        .light-page .process-line { background: rgba(10,10,10,0.1); }
+
+        /* Word reveal */
+        .word-wrap { overflow: hidden; display: inline-block; vertical-align: top; }
+        .word-inner { display: inline-block; transform: translateY(120%); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .service-card, .light-service-card { padding: 24px; }
+            .biz-card { width: 280px; height: 165px; }
+            .sticker-mock { width: 160px; height: 160px; }
+            .aframe-mock { width: 220px; height: 320px; }
+            .aframe-panel { width: 105px; height: 320px; }
+        }
+
+        /* Smooth image load */
+        img { opacity: 0; transition: opacity 0.6s var(--ease-out); }
+        img.loaded { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- Noise overlay -->
+<div class="noise"></div>
+
+<!-- Preloader -->
+<div class="preloader">
+    <div class="preloader-text">Luno Health</div>
+    <div class="preloader-bar-track">
+        <div class="preloader-bar"></div>
+    </div>
+</div>
+
+<!-- Wrapper -->
+<div class="wrapper">
+
+    <!-- ======================== COVER ======================== -->
+    <section class="min-h-screen flex flex-col justify-end relative overflow-hidden" id="cover">
+        <div class="hero-bg">
+            <img src="https://picsum.photos/seed/luno-hero-clinic/1920/1080.jpg" alt="Luno Health Clinic" onload="this.classList.add('loaded')">
+        </div>
+        <div class="relative z-10 px-6 md:px-12 pb-12 md:pb-24 pt-32">
+            <div class="max-w-[1400px] mx-auto">
+                <div class="mb-8">
+                    <span class="section-label">Brand & Digital Redesign — 2025</span>
+                </div>
+                <h1 class="font-display text-[36px] md:text-[60px] lg:text-[80px] font-normal leading-[1.05] tracking-tighter mb-8">
+                    <span class="word-wrap"><span class="word-inner">Luno</span></span><br>
+                    <span class="word-wrap"><span class="word-inner">Health</span></span>
+                </h1>
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+                    <p class="text-[16px] md:text-[18px] font-light leading-relaxed max-w-md opacity-0" id="cover-desc" style="color: rgba(242,237,232,0.6);">
+                        A complete brand and digital redesign for Auckland's premier integrative health clinic. Premium. Editorial. Unhurried.
+                    </p>
+                    <div class="flex gap-12 opacity-0" id="cover-meta">
+                        <div>
+                            <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-2">Client</div>
+                            <div class="text-sm font-light">Luno Health</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-2">Scope</div>
+                            <div class="text-sm font-light">Identity, Digital, Assets</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-2">Location</div>
+                            <div class="text-sm font-light">Auckland, NZ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 scroll-indicator opacity-40">
+            <svg width="20" height="30" viewBox="0 0 20 30" fill="none"><rect x="1" y="1" width="18" height="28" rx="9" stroke="#F2EDE8" stroke-width="1"/><circle cx="10" cy="10" r="2" fill="#F2EDE8"/></svg>
+        </div>
+    </section>
+
+    <!-- ======================== STRATEGY ======================== -->
+    <section class="py-24 md:py-40 px-6 md:px-12">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
+                <div class="lg:col-span-4">
+                    <span class="section-label">01 — Strategy</span>
+                    <h2 class="font-display text-[24px] md:text-[36px] tracking-tighter mt-6 leading-tight">Audit &<br>Direction</h2>
+                </div>
+                <div class="lg:col-span-8 space-y-16">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="strategy-item">
+                            <div class="text-[10px] font-display tracking-[0.2em] uppercase text-sage mb-4">What Works</div>
+                            <p class="text-[15px] font-light leading-relaxed" style="color: rgba(242,237,232,0.6);">Strong service offering with genuine differentiation. Existing patient testimonials carry real weight. The integrative approach — combining conventional and functional medicine — is genuinely rare in the NZ market.</p>
+                        </div>
+                        <div class="strategy-item">
+                            <div class="text-[10px] font-display tracking-[0.2em] uppercase text-sage mb-4">What Doesn't</div>
+                            <p class="text-[15px] font-light leading-relaxed" style="color: rgba(242,237,232,0.6);">Visual identity feels generic — indistinguishable from any suburban wellness clinic. No clear brand hierarchy. Hero messaging is passive. Navigation buries key services. Zero editorial presence or brand authority signals.</p>
+                        </div>
+                    </div>
+                    <div class="strategy-item" style="border-top: 1px solid rgba(242,237,232,0.08); padding-top: 32px;">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase text-sage mb-6">Design Direction</div>
+                        <p class="text-[18px] md:text-[22px] font-light leading-relaxed" style="color: rgba(242,237,232,0.8);">Move from "friendly neighbourhood clinic" to "editorial healthcare brand." Think Cereal Magazine meets Mayo Clinic. Dark, confident, unhurried. Every pixel communicates: <em class="not-italic text-cream">we take this seriously, and so should you.</em></p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="strategy-item">
+                            <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-4">
+                                <span class="font-display text-[11px] text-sage">01</span>
+                            </div>
+                            <div class="text-sm font-medium mb-2">Authority First</div>
+                            <p class="text-[13px] font-light leading-relaxed" style="color: rgba(242,237,232,0.5);">Lead with expertise, not empathy. Trust is built through competence signals, not warm platitudes.</p>
+                        </div>
+                        <div class="strategy-item">
+                            <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-4">
+                                <span class="font-display text-[11px] text-sage">02</span>
+                            </div>
+                            <div class="text-sm font-medium mb-2">Editorial Rhythm</div>
+                            <p class="text-[13px] font-light leading-relaxed" style="color: rgba(242,237,232,0.5);">Long-form storytelling. Generous whitespace. Type-driven layouts that reward attention.</p>
+                        </div>
+                        <div class="strategy-item">
+                            <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-4">
+                                <span class="font-display text-[11px] text-sage">03</span>
+                            </div>
+                            <div class="text-sm font-medium mb-2">Quiet Luxury</div>
+                            <p class="text-[13px] font-light leading-relaxed" style="color: rgba(242,237,232,0.5);">No stock wellness imagery. No gradients. No rounded everything. Restraint as the ultimate flex.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================== BRAND IDENTITY ======================== -->
+    <section class="py-24 md:py-40 px-6 md:px-12">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="mb-20">
+                <span class="section-label">02 — Brand Identity</span>
+                <h2 class="font-display text-[24px] md:text-[36px] tracking-tighter mt-6 leading-tight">Visual<br>Language</h2>
+            </div>
+
+            <!-- Logo -->
+            <div class="mb-20 brand-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8" style="color: rgba(242,237,232,0.4);">Wordmark</div>
+                <div class="flex flex-col md:flex-row gap-12 items-start">
+                    <div class="bg-cream text-charcoal p-12 md:p-16 rounded-sm">
+                        <div class="font-display text-[32px] md:text-[48px] tracking-[-0.02em] font-bold">LUNO</div>
+                        <div class="font-display text-[9px] tracking-[0.35em] uppercase mt-2 opacity-50">HEALTH</div>
+                    </div>
+                    <div class="bg-charcoal text-cream p-12 md:p-16 rounded-sm border border-white/10">
+                        <div class="font-display text-[32px] md:text-[48px] tracking-[-0.02em] font-bold">LUNO</div>
+                        <div class="font-display text-[9px] tracking-[0.35em] uppercase mt-2 opacity-40">HEALTH</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colors -->
+            <div class="mb-20 brand-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8" style="color: rgba(242,237,232,0.4);">Color System</div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div>
+                        <div class="w-full aspect-square rounded-sm bg-charcoal border border-white/10"></div>
+                        <div class="mt-3 text-xs font-light" style="color: rgba(242,237,232,0.6);">Charcoal</div>
+                        <div class="text-[10px] font-mono opacity-30">#0A0A0A</div>
+                    </div>
+                    <div>
+                        <div class="w-full aspect-square rounded-sm bg-cream"></div>
+                        <div class="mt-3 text-xs font-light" style="color: rgba(242,237,232,0.6);">Warm Cream</div>
+                        <div class="text-[10px] font-mono opacity-30">#F2EDE8</div>
+                    </div>
+                    <div>
+                        <div class="w-full aspect-square rounded-sm" style="background: #8B9D83;"></div>
+                        <div class="mt-3 text-xs font-light" style="color: rgba(242,237,232,0.6);">Sage</div>
+                        <div class="text-[10px] font-mono opacity-30">#8B9D83</div>
+                    </div>
+                    <div>
+                        <div class="w-full aspect-square rounded-sm" style="background: rgba(242,237,232,0.6);"></div>
+                        <div class="mt-3 text-xs font-light" style="color: rgba(242,237,232,0.6);">Text Primary</div>
+                        <div class="text-[10px] font-mono opacity-30">rgba(242,237,232,0.6)</div>
+                    </div>
+                    <div>
+                        <div class="w-full aspect-square rounded-sm" style="background: rgba(242,237,232,0.08); border: 1px solid rgba(242,237,232,0.1);"></div>
+                        <div class="mt-3 text-xs font-light" style="color: rgba(242,237,232,0.6);">Border Subtle</div>
+                        <div class="text-[10px] font-mono opacity-30">rgba(242,237,232,0.08)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typography -->
+            <div class="mb-20 brand-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8" style="color: rgba(242,237,232,0.4);">Typography</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="border border-white/10 p-8 rounded-sm">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-6">Display — Syncopate</div>
+                        <div class="font-display text-[40px] tracking-tighter leading-none mb-4">Aa Bb Cc</div>
+                        <div class="font-display text-[16px] tracking-tight opacity-60">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+                        <div class="font-display text-[16px] tracking-tight opacity-60 mt-1">0123456789</div>
+                        <div class="flex gap-4 mt-6">
+                            <span class="text-xs opacity-30">400 Regular</span>
+                            <span class="font-display font-bold text-xs opacity-30">700 Bold</span>
+                        </div>
+                    </div>
+                    <div class="border border-white/10 p-8 rounded-sm">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-6">Body — Manrope</div>
+                        <div class="text-[40px] font-extralight leading-none mb-4">Aa Bb Cc</div>
+                        <div class="text-[16px] font-light opacity-60">The quick brown fox jumps over the lazy dog. Health is not a destination — it's a practice.</div>
+                        <div class="flex gap-4 mt-6 flex-wrap">
+                            <span class="text-xs opacity-30 font-extralight">200 ExtraLight</span>
+                            <span class="text-xs opacity-30 font-light">300 Light</span>
+                            <span class="text-xs opacity-30 font-normal">400 Regular</span>
+                            <span class="text-xs opacity-30 font-medium">500 Medium</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Components -->
+            <div class="brand-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8" style="color: rgba(242,237,232,0.4);">Key Components</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="border border-white/10 p-8 rounded-sm">
+                        <div class="text-[10px] uppercase tracking-widest opacity-40 mb-6">Buttons</div>
+                        <div class="space-y-4">
+                            <button class="w-full py-4 px-8 bg-sage text-charcoal text-xs font-display tracking-widest uppercase rounded-sm hover:bg-sage-light transition-colors duration-300">Book Consultation</button>
+                            <button class="w-full py-4 px-8 border border-cream/20 text-cream text-xs font-display tracking-widest uppercase rounded-sm hover:border-sage/50 transition-colors duration-300">Learn More</button>
+                        </div>
+                    </div>
+                    <div class="border border-white/10 p-8 rounded-sm">
+                        <div class="text-[10px] uppercase tracking-widest opacity-40 mb-6">Card Pattern</div>
+                        <div class="border border-white/10 p-5 rounded-sm">
+                            <div class="text-[10px] font-display tracking-widest uppercase text-sage mb-3">Service</div>
+                            <div class="text-sm font-medium mb-2">Title Here</div>
+                            <div class="text-[12px] font-light opacity-50 leading-relaxed">Brief description of the service offering and its primary benefit.</div>
+                        </div>
+                    </div>
+                    <div class="border border-white/10 p-8 rounded-sm">
+                        <div class="text-[10px] uppercase tracking-widest opacity-40 mb-6">Badges</div>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 border border-sage/30 text-sage text-[10px] font-display tracking-widest uppercase rounded-sm">New</span>
+                            <span class="px-4 py-2 bg-sage/10 text-sage text-[10px] font-display tracking-widest uppercase rounded-sm">Popular</span>
+                            <span class="px-4 py-2 border border-cream/15 text-[10px] font-display tracking-widest uppercase rounded-sm opacity-50">Standard</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================== HOMEPAGE DESIGN ======================== -->
+    <section class="relative">
+        <div class="py-8 px-6 md:px-12 text-center">
+            <span class="section-label">03 — Homepage Design</span>
+        </div>
+
+        <!-- Homepage: Hero -->
+        <div class="light-page relative min-h-screen flex flex-col justify-end">
+            <div class="light-hero-bg">
+                <img src="https://picsum.photos/seed/luno-interior-light/1920/1080.jpg" alt="Luno Health Interior" onload="this.classList.add('loaded')">
+            </div>
+            <div class="relative z-10 px-6 md:px-12 pb-16 md:pb-28 pt-40">
+                <div class="max-w-[1200px] mx-auto">
+                    <p class="text-[11px] font-display tracking-[0.3em] uppercase opacity-40 mb-8 hp-reveal">Integrative Medical Care — Auckland</p>
+                    <h2 class="font-display text-[32px] md:text-[52px] lg:text-[72px] font-normal leading-[1.05] tracking-tighter text-charcoal mb-8 hp-reveal">Health,<br>understood.</h2>
+                    <p class="text-[15px] md:text-[18px] font-light leading-relaxed max-w-lg mb-12 hp-reveal" style="color: rgba(26,26,26,0.55);">Luno Health offers integrative medical care for people who expect more from their health journey. Evidence-based. Unhurried. Thorough.</p>
+                    <div class="flex flex-col sm:flex-row gap-4 hp-reveal">
+                        <button class="py-4 px-8 bg-charcoal text-cream text-xs font-display tracking-widest uppercase rounded-sm hover:bg-sage transition-colors duration-300">Book Your First Visit</button>
+                        <button class="py-4 px-8 border border-charcoal/15 text-charcoal text-xs font-display tracking-widest uppercase rounded-sm hover:border-charcoal/40 transition-colors duration-300">Our Approach</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage: Trust Bar -->
+        <div class="bg-charcoal text-cream py-16 md:py-20 px-6 md:px-12">
+            <div class="max-w-[1200px] mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+                    <div class="hp-reveal text-center md:text-left">
+                        <div class="font-display text-[36px] md:text-[48px] tracking-tighter text-sage counter" data-target="45">0</div>
+                        <div class="text-[11px] uppercase tracking-widest mt-2 opacity-40">Min Per Consult</div>
+                    </div>
+                    <div class="hp-reveal text-center md:text-left">
+                        <div class="font-display text-[36px] md:text-[48px] tracking-tighter text-sage counter" data-target="2400">0</div>
+                        <div class="text-[11px] uppercase tracking-widest mt-2 opacity-40">Patients Treated</div>
+                    </div>
+                    <div class="hp-reveal text-center md:text-left">
+                        <div class="font-display text-[36px] md:text-[48px] tracking-tighter text-sage counter" data-target="12">0</div>
+                        <div class="text-[11px] uppercase tracking-widest mt-2 opacity-40">Years Experience</div>
+                    </div>
+                    <div class="hp-reveal text-center md:text-left">
+                        <div class="font-display text-[36px] md:text-[48px] tracking-tighter text-cream">4.9<span class="text-sage">/5</span></div>
+                        <div class="text-[11px] uppercase tracking-widest mt-2 opacity-40">Patient Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage: Services -->
+        <div class="light-page py-24 md:py-40 px-6 md:px-12">
+            <div class="max-w-[1200px] mx-auto">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+                    <div>
+                        <span class="section-label" style="color: #6B7D63;">What We Do</span>
+                        <h3 class="font-display text-[24px] md:text-[36px] tracking-tighter mt-4 text-charcoal leading-tight">Four pillars of<br>comprehensive care.</h3>
+                    </div>
+                    <p class="text-[14px] font-light max-w-sm" style="color: rgba(26,26,26,0.5);">Each service is designed to work independently or as part of an integrated health plan.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="light-service-card hp-reveal">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-6" style="color: #8B9D83;">01</div>
+                        <h4 class="text-[18px] font-medium text-charcoal mb-3">Integrative Health Assessment</h4>
+                        <p class="text-[14px] font-light leading-relaxed mb-6" style="color: rgba(26,26,26,0.5);">A full-body evaluation combining conventional diagnostics with functional medicine insights. 90 minutes. No stone left unturned.</p>
+                        <span class="text-[11px] font-display tracking-widest uppercase text-charcoal/40 hover:text-sage transition-colors">Explore →</span>
+                    </div>
+                    <div class="light-service-card hp-reveal">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-6" style="color: #8B9D83;">02</div>
+                        <h4 class="text-[18px] font-medium text-charcoal mb-3">Precision Wellness Programs</h4>
+                        <p class="text-[14px] font-light leading-relaxed mb-6" style="color: rgba(26,26,26,0.5);">Bespoke health plans built from your unique biological data — not generic templates. Nutrition, movement, supplementation, all calibrated to you.</p>
+                        <span class="text-[11px] font-display tracking-widest uppercase text-charcoal/40 hover:text-sage transition-colors">Explore →</span>
+                    </div>
+                    <div class="light-service-card hp-reveal">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-6" style="color: #8B9D83;">03</div>
+                        <h4 class="text-[18px] font-medium text-charcoal mb-3">Advanced Diagnostics</h4>
+                        <p class="text-[14px] font-light leading-relaxed mb-6" style="color: rgba(26,26,26,0.5);">Access next-generation testing that goes far beyond standard blood panels. Genomics, microbiome, hormone mapping, and inflammatory markers.</p>
+                        <span class="text-[11px] font-display tracking-widest uppercase text-charcoal/40 hover:text-sage transition-colors">Explore →</span>
+                    </div>
+                    <div class="light-service-card hp-reveal">
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-6" style="color: #8B9D83;">04</div>
+                        <h4 class="text-[18px] font-medium text-charcoal mb-3">Ongoing Health Partnership</h4>
+                        <p class="text-[14px] font-light leading-relaxed mb-6" style="color: rgba(26,26,26,0.5);">Continuous care with your dedicated clinician. Regular reviews, plan adjustments, and direct messaging. Not six-minute appointments.</p>
+                        <span class="text-[11px] font-display tracking-widest uppercase text-charcoal/40 hover:text-sage transition-colors">Explore →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage: Differentiator -->
+        <div class="light-page px-6 md:px-12 pb-24 md:pb-40">
+            <div class="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <div class="hp-reveal overflow-hidden rounded-sm">
+                    <img src="https://picsum.photos/seed/luno-consultation-room/800/1000.jpg" alt="Consultation room" class="w-full h-[400px] md:h-[560px] object-cover" onload="this.classList.add('loaded')">
+                </div>
+                <div class="hp-reveal">
+                    <span class="section-label" style="color: #6B7D63;">Why Luno</span>
+                    <h3 class="font-display text-[24px] md:text-[32px] tracking-tighter mt-6 text-charcoal leading-tight mb-8">We don't do quick fixes.</h3>
+                    <p class="text-[17px] font-light leading-[1.8] mb-8" style="color: rgba(26,26,26,0.6);">Every consultation is 45 minutes minimum. Every plan is built from scratch. Every patient is treated like the only patient. We believe health care should feel like someone actually gives a damn — because we do.</p>
+                    <div class="space-y-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-1.5 h-1.5 rounded-full bg-sage mt-2.5 shrink-0"></div>
+                            <p class="text-[14px] font-light" style="color: rgba(26,26,26,0.55);">No rushed appointments. We allocate 45–90 minutes per visit.</p>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-1.5 h-1.5 rounded-full bg-sage mt-2.5 shrink-0"></div>
+                            <p class="text-[14px] font-light" style="color: rgba(26,26,26,0.55);">No cookie-cutter plans. Every protocol is custom-built from your data.</p>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-1.5 h-1.5 rounded-full bg-sage mt-2.5 shrink-0"></div>
+                            <p class="text-[14px] font-light" style="color: rgba(26,26,26,0.55);">No gatekeeping. You get direct access to your clinician between visits.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage: Testimonial -->
+        <div class="bg-charcoal text-cream py-24 md:py-40 px-6 md:px-12 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-[0.03]" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M30 0L60 30L30 60L0 30Z\' fill=\'none\' stroke=\'%23F2EDE8\' stroke-width=\'0.5\'/%3E%3C/svg%3E'); background-size: 60px 60px;"></div>
+            <div class="max-w-[900px] mx-auto text-center relative z-10">
+                <div class="hp-reveal">
+                    <svg class="mx-auto mb-8 opacity-20" width="48" height="36" viewBox="0 0 48 36" fill="none"><path d="M0 36V22C0 15.4 2.7 9.8 8.1 5.4L13.2 10.5C9.4 13.5 7.5 17.3 7.5 22V28.5H18V36H0ZM30 36V22C30 15.4 32.7 9.8 38.1 5.4L43.2 10.5C39.4 13.5 37.5 17.3 37.5 22V28.5H48V36H30Z" fill="#F2EDE8"/></svg>
+                    <blockquote class="text-[22px] md:text-[32px] font-light leading-[1.4] tracking-tight mb-10" style="color: rgba(242,237,232,0.85);">For the first time, I felt like a doctor actually listened. Not just to my symptoms — to <em class="not-italic text-cream">me</em>.</blockquote>
+                    <div class="flex items-center justify-center gap-4">
+                        <div class="w-10 h-10 rounded-full overflow-hidden">
+                            <img src="https://picsum.photos/seed/luno-patient-james/80/80.jpg" alt="James M." class="w-full h-full object-cover" onload="this.classList.add('loaded')">
+                        </div>
+                        <div class="text-left">
+                            <div class="text-sm font-medium">James M.</div>
+                            <div class="text-[11px] opacity-40">Auckland, NZ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage: CTA -->
+        <div class="light-page py-24 md:py-40 px-6 md:px-12 text-center">
+            <div class="max-w-[700px] mx-auto">
+                <h3 class="font-display text-[24px] md:text-[36px] tracking-tighter text-charcoal leading-tight mb-6 hp-reveal">Ready to take health seriously?</h3>
+                <p class="text-[15px] font-light mb-10 hp-reveal" style="color: rgba(26,26,26,0.5);">Book a complimentary 15-minute discovery call. No pressure, no obligation — just a conversation about whether Luno is right for you.</p>
+                <div class="hp-reveal">
+                    <button class="py-5 px-10 bg-charcoal text-cream text-xs font-display tracking-widest uppercase rounded-sm hover:bg-sage transition-colors duration-300">Book Discovery Call</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage: Footer -->
+        <div class="bg-charcoal text-cream py-16 px-6 md:px-12">
+            <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
+                <div>
+                    <div class="font-display text-[20px] tracking-[-0.02em] font-bold">LUNO <span class="opacity-40 font-normal text-[9px] tracking-[0.3em]">HEALTH</span></div>
+                    <p class="text-[12px] font-light mt-3 opacity-40">Integrative Medical Care<br>Remuera, Auckland, New Zealand</p>
+                </div>
+                <div class="flex gap-16">
+                    <div>
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-4">Services</div>
+                        <div class="space-y-2">
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Health Assessment</a>
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Wellness Programs</a>
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Diagnostics</a>
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Ongoing Care</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-display tracking-[0.2em] uppercase opacity-40 mb-4">Connect</div>
+                        <div class="space-y-2">
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Book Online</a>
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Contact</a>
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">Instagram</a>
+                            <a href="#" class="block text-[13px] font-light opacity-50 hover:opacity-100 hover:text-sage transition-all">LinkedIn</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="max-w-[1200px] mx-auto mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-[11px] opacity-25">© 2025 Luno Health. All rights reserved.</div>
+                <div class="flex gap-6">
+                    <a href="#" class="text-[11px] opacity-25 hover:opacity-50 transition-opacity">Privacy</a>
+                    <a href="#" class="text-[11px] opacity-25 hover:opacity-50 transition-opacity">Terms</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================== SERVICE PAGE ======================== -->
+    <section class="relative">
+        <div class="py-8 px-6 md:px-12 text-center">
+            <span class="section-label">04 — Service Page Design</span>
+        </div>
+
+        <!-- Service Page: Header -->
+        <div class="light-page py-20 md:py-32 px-6 md:px-12">
+            <div class="max-w-[900px] mx-auto">
+                <div class="flex items-center gap-3 mb-10 sp-reveal">
+                    <a href="#" class="text-[11px] font-display tracking-widest uppercase opacity-30 hover:opacity-60 transition-opacity">Home</a>
+                    <span class="opacity-20">/</span>
+                    <a href="#" class="text-[11px] font-display tracking-widest uppercase opacity-30 hover:opacity-60 transition-opacity">Services</a>
+                    <span class="opacity-20">/</span>
+                    <span class="text-[11px] font-display tracking-widest uppercase opacity-50">Health Assessment</span>
+                </div>
+                <h2 class="font-display text-[28px] md:text-[44px] lg:text-[56px] tracking-tighter text-charcoal leading-[1.1] mb-8 sp-reveal">Integrative Health Assessment</h2>
+                <p class="text-[16px] md:text-[19px] font-light leading-[1.7] sp-reveal" style="color: rgba(26,26,26,0.55);">A 90-minute deep dive into your health. We combine conventional medical assessment with functional medicine insights to build a complete picture — not just of what's wrong, but why.</p>
+            </div>
+        </div>
+
+        <!-- Service Page: Story Image -->
+        <div class="light-page px-6 md:px-12 pb-20 md:pb-32">
+            <div class="max-w-[1200px] mx-auto sp-reveal">
+                <div class="overflow-hidden rounded-sm">
+                    <img src="https://picsum.photos/seed/luno-assessment-detail/1400/600.jpg" alt="Health assessment in progress" class="w-full h-[300px] md:h-[500px] object-cover" onload="this.classList.add('loaded')">
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Page: Story Text -->
+        <div class="light-page px-6 md:px-12 pb-24 md:pb-40">
+            <div class="max-w-[800px] mx-auto">
+                <div class="sp-reveal">
+                    <p class="text-[20px] md:text-[24px] font-light leading-[1.7] text-charcoal mb-8">Most health consultations last eight minutes. Ours last ninety.</p>
+                    <p class="text-[15px] font-light leading-[1.8] mb-6" style="color: rgba(26,26,26,0.55);">Not because we're slow — because we're thorough. In that first session, we'll review your full medical history, discuss your current concerns, perform a physical examination, and order any necessary diagnostic tests. But more importantly, we'll listen.</p>
+                    <p class="text-[15px] font-light leading-[1.8]" style="color: rgba(26,26,26,0.55);">The integrative assessment is where Luno begins. It's not a screening — it's a foundation. Every wellness program, every treatment protocol, every recommendation we make starts here. Because health care that doesn't start with understanding isn't health care at all.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Page: Benefits -->
+        <div class="bg-charcoal text-cream py-24 md:py-40 px-6 md:px-12">
+            <div class="max-w-[1200px] mx-auto">
+                <div class="text-center mb-16 sp-reveal">
+                    <span class="section-label">What's Included</span>
+                    <h3 class="font-display text-[22px] md:text-[32px] tracking-tighter mt-4">Everything you need.<br>Nothing you don't.</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/5 rounded-sm overflow-hidden">
+                    <div class="bg-charcoal p-8 md:p-10 sp-reveal">
+                        <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-6">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M1 8h14" stroke="#8B9D83" stroke-width="1.5"/></svg>
+                        </div>
+                        <h4 class="text-[15px] font-medium mb-3">Comprehensive History</h4>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">Full medical, lifestyle, and environmental history review. We look at the whole person, not just symptoms.</p>
+                    </div>
+                    <div class="bg-charcoal p-8 md:p-10 sp-reveal">
+                        <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-6">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#8B9D83" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="#8B9D83" stroke-width="1.5"/></svg>
+                        </div>
+                        <h4 class="text-[15px] font-medium mb-3">Physical Examination</h4>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">Head-to-toe clinical examination including vital signs, cardiovascular, neurological, and musculoskeletal assessment.</p>
+                    </div>
+                    <div class="bg-charcoal p-8 md:p-10 sp-reveal">
+                        <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-6">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#8B9D83" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="#8B9D83" stroke-width="1"/></svg>
+                        </div>
+                        <h4 class="text-[15px] font-medium mb-3">Advanced Testing</h4>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">Blood panels, inflammatory markers, hormone profiles, and functional pathology — all arranged for you.</p>
+                    </div>
+                    <div class="bg-charcoal p-8 md:p-10 sp-reveal">
+                        <div class="w-10 h-10 rounded-full border border-sage/30 flex items-center justify-center mb-6">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13l3-6 3 4 4-8" stroke="#8B9D83" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                        <h4 class="text-[15px] font-medium mb-3">Actionable Report</h4>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">A detailed written report with findings, interpretation, and clear next steps — delivered within 5 business days.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Page: Process -->
+        <div class="light-page py-24 md:py-40 px-6 md:px-12">
+            <div class="max-w-[800px] mx-auto">
+                <div class="text-center mb-16 sp-reveal">
+                    <span class="section-label" style="color: #6B7D63;">The Process</span>
+                    <h3 class="font-display text-[22px] md:text-[32px] tracking-tighter mt-4 text-charcoal">Simple. Six steps.</h3>
+                </div>
+                <div class="space-y-0">
+                    <div class="relative pl-12 pb-12 sp-reveal">
+                        <div class="absolute left-0 top-1 w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-cream z-10">
+                            <span class="font-display text-[10px] text-sage">1</span>
+                        </div>
+                        <div class="process-line"></div>
+                        <h4 class="text-[16px] font-medium text-charcoal mb-2">Book Online</h4>
+                        <p class="text-[14px] font-light leading-relaxed" style="color: rgba(26,26,26,0.5);">Choose a time that works. You'll receive a pre-consultation health questionnaire to complete before your visit.</p>
+                    </div>
+                    <div class="relative pl-12 pb-12 sp-reveal">
+                        <div class="absolute left-0 top-1 w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-cream z-10">
+                            <span class="font-display text-[10px] text-sage">2</span>
+                        </div>
+                        <div class="process-line"></div>
+                        <h4 class="text-[16px] font-medium text-charcoal mb-2">Initial Consultation</h4>
+                        <p class="text-[14px] font-light leading-relaxed" style="color: rgba(26,26,26,0.5);">90 minutes face-to-face. History review, examination, and discussion of your health goals and concerns.</p>
+                    </div>
+                    <div class="relative pl-12 pb-12 sp-reveal">
+                        <div class="absolute left-0 top-1 w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-cream z-10">
+                            <span class="font-display text-[10px] text-sage">3</span>
+                        </div>
+                        <div class="process-line"></div>
+                        <h4 class="text-[16px] font-medium text-charcoal mb-2">Diagnostic Testing</h4>
+                        <p class="text-[14px] font-light leading-relaxed" style="color: rgba(26,26,26,0.5);">We arrange all necessary blood work and specialist testing. No running between labs — we coordinate everything.</p>
+                    </div>
+                    <div class="relative pl-12 pb-12 sp-reveal">
+                        <div class="absolute left-0 top-1 w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-cream z-10">
+                            <span class="font-display text-[10px] text-sage">4</span>
+                        </div>
+                        <div class="process-line"></div>
+                        <h4 class="text-[16px] font-medium text-charcoal mb-2">Results Review</h4>
+                        <p class="text-[14px] font-light leading-relaxed" style="color: rgba(26,26,26,0.5);">45-minute follow-up to walk through every result. We explain what matters, what doesn't, and what it all means for you.</p>
+                    </div>
+                    <div class="relative pl-12 pb-12 sp-reveal">
+                        <div class="absolute left-0 top-1 w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-cream z-10">
+                            <span class="font-display text-[10px] text-sage">5</span>
+                        </div>
+                        <div class="process-line"></div>
+                        <h4 class="text-[16px] font-medium text-charcoal mb-2">Personalised Plan</h4>
+                        <p class="text-[14px] font-light leading-relaxed" style="color: rgba(26,26,26,0.5);">A written health plan tailored to your results, lifestyle, and goals. Clear, practical, and built to fit your real life.</p>
+                    </div>
+                    <div class="relative pl-12 sp-reveal">
+                        <div class="absolute left-0 top-1 w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-cream z-10">
+                            <span class="font-display text-[10px] text-sage">6</span>
+                        </div>
+                        <h4 class="text-[16px] font-medium text-charcoal mb-2">Ongoing Support</h4>
+                        <p class="text-[14px] font-light leading-relaxed" style="color: rgba(26,26,26,0.5);">Optional ongoing partnership with your clinician. Regular check-ins, plan adjustments, and direct access between visits.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Page: FAQ -->
+        <div class="bg-charcoal text-cream py-24 md:py-40 px-6 md:px-12">
+            <div class="max-w-[800px] mx-auto">
+                <div class="mb-16 sp-reveal">
+                    <span class="section-label">Questions</span>
+                    <h3 class="font-display text-[22px] md:text-[32px] tracking-tighter mt-4">Common questions,<br>straight answers.</h3>
+                </div>
+                <div class="sp-reveal">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span class="text-[15px] md:text-[17px] font-light pr-8">Do I need a referral from my GP?</span>
+                            <span class="faq-icon text-sage text-xl shrink-0">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-[14px] font-light leading-relaxed opacity-50">No referral is needed. You can book directly. However, if you have existing test results or specialist reports, we encourage you to bring them along — they help us build a more complete picture.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span class="text-[15px] md:text-[17px] font-light pr-8">What's included in the assessment fee?</span>
+                            <span class="faq-icon text-sage text-xl shrink-0">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-[14px] font-light leading-relaxed opacity-50">The fee covers the 90-minute consultation, physical examination, health questionnaire analysis, and your detailed written report. Diagnostic testing is billed separately at standard lab rates — we'll always discuss costs before ordering anything.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span class="text-[15px] md:text-[17px] font-light pr-8">Is this covered by insurance?</span>
+                            <span class="faq-icon text-sage text-xl shrink-0">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-[14px] font-light leading-relaxed opacity-50">Some health insurance plans may cover part of the consultation. We can provide itemised receipts for insurance claims. We recommend checking with your provider directly before your appointment.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span class="text-[15px] md:text-[17px] font-light pr-8">How is this different from a standard doctor's visit?</span>
+                            <span class="faq-icon text-sage text-xl shrink-0">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-[14px] font-light leading-relaxed opacity-50">Time, depth, and integration. A standard GP visit averages 8–12 minutes. We allocate 90. We combine conventional medical assessment with functional medicine perspectives. We don't just address symptoms — we investigate underlying causes and build a long-term strategy.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span class="text-[15px] md:text-[17px] font-light pr-8">Can I do this via telehealth?</span>
+                            <span class="faq-icon text-sage text-xl shrink-0">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-[14px] font-light leading-relaxed opacity-50">The initial assessment is best done in person — physical examination is a key part. However, follow-up reviews and ongoing care can be conducted via telehealth for your convenience. We serve patients across New Zealand.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Page: CTA -->
+        <div class="light-page py-24 md:py-40 px-6 md:px-12">
+            <div class="max-w-[800px] mx-auto text-center">
+                <h3 class="font-display text-[24px] md:text-[36px] tracking-tighter text-charcoal leading-tight mb-6 sp-reveal">$390. 90 minutes. Zero regret.</h3>
+                <p class="text-[15px] font-light mb-10 sp-reveal" style="color: rgba(26,26,26,0.5);">This is the beginning of health care that actually cares. Book your Integrative Health Assessment today.</p>
+                <div class="sp-reveal">
+                    <button class="py-5 px-10 bg-charcoal text-cream text-xs font-display tracking-widest uppercase rounded-sm hover:bg-sage transition-colors duration-300">Book Assessment — $390</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================== ROLLOUT ASSETS ======================== -->
+    <section class="py-24 md:py-40 px-6 md:px-12">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="mb-20">
+                <span class="section-label">05 — Rollout Assets</span>
+                <h2 class="font-display text-[24px] md:text-[36px] tracking-tighter mt-6 leading-tight">Real-world<br>touchpoints.</h2>
+            </div>
+
+            <!-- Business Card -->
+            <div class="mb-24 rollout-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8 opacity-40">Business Card</div>
+                <div class="flex flex-col md:flex-row gap-6 items-start">
+                    <!-- Front -->
+                    <div class="biz-card bg-cream text-charcoal p-8 flex flex-col justify-between shadow-2xl">
+                        <div>
+                            <div class="font-display text-[18px] tracking-[-0.02em] font-bold">LUNO</div>
+                            <div class="font-display text-[7px] tracking-[0.35em] uppercase opacity-40 mt-0.5">INTEGRATIVE HEALTH</div>
+                        </div>
+                        <div>
+                            <div class="text-[13px] font-medium">Dr. Sarah Lee</div>
+                            <div class="text-[11px] font-light opacity-50 mt-0.5">Medical Director</div>
+                        </div>
+                    </div>
+                    <!-- Back -->
+                    <div class="biz-card bg-charcoal text-cream p-8 flex flex-col justify-between shadow-2xl border border-white/5">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] opacity-30 w-6">T</span>
+                                <span class="text-[11px] font-light opacity-60">+64 9 520 0147</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] opacity-30 w-6">E</span>
+                                <span class="text-[11px] font-light opacity-60">sarah@lunohealth.co.nz</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] opacity-30 w-6">W</span>
+                                <span class="text-[11px] font-light opacity-60">lunohealth.co.nz</span>
+                            </div>
+                        </div>
+                        <div class="text-[9px] font-light opacity-25 leading-relaxed">Luno Health Clinic<br>327 Remuera Road, Remuera<br>Auckland 1050, New Zealand</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticker -->
+            <div class="mb-24 rollout-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8 opacity-40">Window Sticker — Black/Transparent</div>
+                <div class="flex items-center gap-12 p-12 rounded-sm" style="background: repeating-conic-gradient(rgba(242,237,232,0.04) 0% 25%, transparent 0% 50%) 0 0 / 20px 20px;">
+                    <div class="sticker-mock bg-charcoal border-2 border-cream/20">
+                        <div class="text-center">
+                            <div class="font-display text-[16px] tracking-[-0.01em] font-bold text-cream">LUNO</div>
+                            <div class="font-display text-[6px] tracking-[0.3em] uppercase text-cream/40 mt-0.5">HEALTH</div>
+                            <div class="w-8 h-px bg-sage mx-auto my-3"></div>
+                            <div class="text-[8px] font-light text-cream/50">Book Online</div>
+                            <div class="text-[7px] font-mono text-sage mt-0.5">lunohealth.co.nz</div>
+                        </div>
+                    </div>
+                    <div class="sticker-mock border-2 border-cream/15" style="background: rgba(10,10,10,0.85); backdrop-filter: blur(4px);">
+                        <div class="text-center">
+                            <div class="font-display text-[16px] tracking-[-0.01em] font-bold text-cream">LUNO</div>
+                            <div class="font-display text-[6px] tracking-[0.3em] uppercase text-cream/40 mt-0.5">HEALTH</div>
+                            <div class="w-8 h-px bg-sage mx-auto my-3"></div>
+                            <div class="text-[8px] font-light text-cream/50">Now Open</div>
+                            <div class="text-[7px] font-mono text-sage mt-0.5">327 Remuera Rd</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- A-Frame Sign -->
+            <div class="mb-24 rollout-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8 opacity-40">A-Frame Roadside Sign</div>
+                <div class="flex justify-center p-12">
+                    <div class="aframe-mock">
+                        <div class="aframe-left aframe-panel bg-charcoal flex flex-col items-center justify-center p-6 text-center border border-white/5 rounded-sm">
+                            <div class="font-display text-[14px] tracking-[-0.01em] font-bold text-cream">LUNO</div>
+                            <div class="font-display text-[5px] tracking-[0.3em] uppercase text-cream/30 mt-0.5">HEALTH</div>
+                            <div class="w-6 h-px bg-sage mx-auto my-4"></div>
+                            <div class="text-[11px] font-medium text-cream leading-tight">Walk-ins<br>Welcome</div>
+                        </div>
+                        <div class="aframe-right aframe-panel bg-cream flex flex-col items-center justify-center p-6 text-center rounded-sm">
+                            <div class="text-[9px] font-light text-charcoal/40 leading-relaxed mb-4">Integrative Medical Care</div>
+                            <div class="text-[10px] font-display tracking-widest uppercase text-charcoal bg-sage/15 px-3 py-2 rounded-sm">Open Today</div>
+                            <div class="text-[8px] font-light text-charcoal/30 mt-4">Mon–Fri 8am–6pm</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media Grid -->
+            <div class="mb-24 rollout-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8 opacity-40">Social Media Grid — 9 Post Strategy</div>
+                <div class="grid grid-cols-3 gap-3 max-w-[600px]">
+                    <div class="social-tile bg-charcoal flex items-center justify-center">
+                        <div class="text-center p-4">
+                            <div class="font-display text-[11px] text-cream">LUNO</div>
+                            <div class="font-display text-[5px] tracking-[0.3em] text-cream/30 mt-0.5">HEALTH</div>
+                            <div class="w-4 h-px bg-sage mx-auto my-2"></div>
+                            <div class="text-[6px] text-cream/30">Brand Intro</div>
+                        </div>
+                    </div>
+                    <div class="social-tile overflow-hidden">
+                        <img src="https://picsum.photos/seed/luno-social-tip/400/400.jpg" alt="Health tip" onload="this.classList.add('loaded')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-3">
+                            <div>
+                                <div class="text-[7px] font-display tracking-widest uppercase text-sage">Health Tip</div>
+                                <div class="text-[10px] text-white font-light leading-tight mt-0.5">Why sleep is the foundation</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="social-tile overflow-hidden">
+                        <img src="https://picsum.photos/seed/luno-social-interior/400/400.jpg" alt="Clinic interior" onload="this.classList.add('loaded')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-3">
+                            <div>
+                                <div class="text-[7px] font-display tracking-widest uppercase text-sage">Space</div>
+                                <div class="text-[10px] text-white font-light leading-tight mt-0.5">Inside the clinic</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="social-tile bg-cream flex items-center justify-center">
+                        <div class="text-center p-4">
+                            <div class="w-10 h-10 rounded-full overflow-hidden mx-auto mb-2 border border-charcoal/10">
+                                <img src="https://picsum.photos/seed/luno-doctor-sarah/80/80.jpg" alt="Dr. Sarah" class="w-full h-full object-cover" onload="this.classList.add('loaded')">
+                            </div>
+                            <div class="text-[8px] font-medium text-charcoal">Dr. Sarah Lee</div>
+                            <div class="text-[6px] text-charcoal/40 mt-0.5">Meet the team</div>
+                        </div>
+                    </div>
+                    <div class="social-tile bg-charcoal flex items-center justify-center p-4">
+                        <div class="text-center">
+                            <div class="text-[7px] font-display tracking-widest uppercase text-sage mb-2">Service</div>
+                            <div class="text-[11px] text-cream font-medium leading-tight">Health<br>Assessment</div>
+                            <div class="text-[7px] text-cream/30 mt-2">From $390</div>
+                        </div>
+                    </div>
+                    <div class="social-tile overflow-hidden">
+                        <img src="https://picsum.photos/seed/luno-social-patient/400/400.jpg" alt="Patient story" onload="this.classList.add('loaded')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-3">
+                            <div>
+                                <div class="text-[7px] font-display tracking-widest uppercase text-sage">Story</div>
+                                <div class="text-[10px] text-white font-light leading-tight mt-0.5 italic">"I finally feel heard"</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="social-tile overflow-hidden">
+                        <img src="https://picsum.photos/seed/luno-social-bts/400/400.jpg" alt="Behind the scenes" onload="this.classList.add('loaded')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-3">
+                            <div>
+                                <div class="text-[7px] font-display tracking-widest uppercase text-sage">BTS</div>
+                                <div class="text-[10px] text-white font-light leading-tight mt-0.5">Lab review day</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="social-tile bg-sage flex items-center justify-center p-4">
+                        <div class="text-center">
+                            <div class="text-[7px] font-display tracking-widest uppercase text-charcoal/50 mb-2">Book Now</div>
+                            <div class="text-[12px] text-charcoal font-display font-bold tracking-tight">YOUR<br>HEALTH<br>MATTERS</div>
+                        </div>
+                    </div>
+                    <div class="social-tile bg-charcoal flex items-center justify-center p-4">
+                        <div class="text-center">
+                            <svg class="mx-auto mb-2 opacity-20" width="24" height="18" viewBox="0 0 48 36" fill="none"><path d="M0 36V22C0 15.4 2.7 9.8 8.1 5.4L13.2 10.5C9.4 13.5 7.5 17.3 7.5 22V28.5H18V36H0ZM30 36V22C30 15.4 32.7 9.8 38.1 5.4L43.2 10.5C39.4 13.5 37.5 17.3 37.5 22V28.5H48V36H30Z" fill="#F2EDE8"/></svg>
+                            <div class="text-[10px] text-cream font-light leading-tight italic opacity-60">"Not just my symptoms — me."</div>
+                            <div class="text-[7px] text-cream/30 mt-2">— James M.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-4 mt-6 max-w-[600px]">
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">1 — Brand</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">2 — Value</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">3 — Space</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">4 — Team</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">5 — Service</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">6 — Social Proof</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">7 — Authenticity</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">8 — Conversion</span>
+                    <span class="text-[9px] font-display tracking-widest uppercase opacity-25">9 — Testimonial</span>
+                </div>
+            </div>
+
+            <!-- YouTube Thumbnails -->
+            <div class="rollout-item">
+                <div class="text-[10px] font-display tracking-[0.2em] uppercase mb-8 opacity-40">YouTube Thumbnail Templates</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="yt-thumb">
+                        <img src="https://picsum.photos/seed/luno-yt-integrative/800/450.jpg" alt="Video thumbnail" onload="this.classList.add('loaded')">
+                        <div class="yt-play">
+                            <svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M1 1l16 9-16 9V1z" fill="white"/></svg>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-5">
+                            <div class="text-[8px] font-display tracking-widest uppercase text-sage mb-1">Luno Health</div>
+                            <div class="text-[16px] md:text-[18px] font-display text-white tracking-tight leading-tight">What Is Integrative Medicine?</div>
+                        </div>
+                    </div>
+                    <div class="yt-thumb">
+                        <img src="https://picsum.photos/seed/luno-yt-reset/800/450.jpg" alt="Video thumbnail" onload="this.classList.add('loaded')">
+                        <div class="yt-play">
+                            <svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M1 1l16 9-16 9V1z" fill="white"/></svg>
+                        </div>
+                        <div class="absolute top-0 right-0 bg-sage text-charcoal text-[9px] font-display tracking-widest uppercase px-3 py-1.5 m-4 rounded-sm">5 Signs</div>
+                        <div class="absolute bottom-0 left-0 right-0 p-5">
+                            <div class="text-[8px] font-display tracking-widest uppercase text-sage mb-1">Luno Health</div>
+                            <div class="text-[16px] md:text-[18px] font-display text-white tracking-tight leading-tight">You Need a Health Reset</div>
+                        </div>
+                    </div>
+                    <div class="yt-thumb">
+                        <img src="https://picsum.photos/seed/luno-yt-doctor/800/450.jpg" alt="Video thumbnail" onload="this.classList.add('loaded')">
+                        <div class="yt-play">
+                            <svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M1 1l16 9-16 9V1z" fill="white"/></svg>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-5">
+                            <div class="text-[8px] font-display tracking-widest uppercase text-sage mb-1">Luno Health</div>
+                            <div class="text-[16px] md:text-[18px] font-display text-white tracking-tight leading-tight">Meet Dr. Sarah Lee</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================== UX NOTES ======================== -->
+    <section class="py-24 md:py-40 px-6 md:px-12">
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
+            <div class="lg:col-span-4">
+                <span class="section-label">06 — Performance & UX</span>
+                <h2 class="font-display text-[24px] md:text-[36px] tracking-tighter mt-6 leading-tight">Built to<br>perform.</h2>
+            </div>
+            <div class="lg:col-span-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="ux-item border border-white/10 p-8 rounded-sm">
+                        <div class="text-sage text-2xl font-display mb-4">~1s</div>
+                        <div class="text-sm font-medium mb-2">Target Load Time</div>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">Optimised image delivery via CDN with AVIF/WebP. Critical CSS inlined. Non-essential JS deferred. Lighthouse performance score target: 95+.</p>
+                    </div>
+                    <div class="ux-item border border-white/10 p-8 rounded-sm">
+                        <div class="text-sage text-2xl font-display mb-4">MF</div>
+                        <div class="text-sm font-medium mb-2">Mobile-First</div>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">Every layout starts mobile. Touch targets 44px minimum. Simplified navigation on small screens. No horizontal scroll. No tiny text.</p>
+                    </div>
+                    <div class="ux-item border border-white/10 p-8 rounded-sm">
+                        <div class="text-sage text-2xl font-display mb-4">&lt;3</div>
+                        <div class="text-sm font-medium mb-2">Clicks to Book</div>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">Booking CTA visible in nav, hero, services, and footer. Maximum 3 interactions from any page to reach the booking flow. Sticky mobile CTA on service pages.</p>
+                    </div>
+                    <div class="ux-item border border-white/10 p-8 rounded-sm">
+                        <div class="text-sage text-2xl font-display mb-4">A11y</div>
+                        <div class="text-sm font-medium mb-2">Accessible</div>
+                        <p class="text-[13px] font-light leading-relaxed opacity-45">WCAG 2.1 AA compliant. Semantic HTML. Keyboard navigable. Focus visible states. Proper ARIA labels. Alt text on all images. 4.5:1 contrast minimum.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="py-16 px-6 md:px-12 border-t border-white/5">
+        <div class="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-4">
+                <div class="font-display text-[14px] tracking-[-0.02em] font-bold">LUNO</div>
+                <div class="w-8 h-px bg-white/10"></div>
+                <div class="text-[11px] opacity-25">Brand & Digital Redesign — 2025</div>
+            </div>
+            <div class="text-[11px] opacity-25">Concept design by GLM. All content is dummy/placeholder.</div>
+        </div>
+    </footer>
+
+</div><!-- /wrapper -->
+
+<script>
+    // ===== LENIS SMOOTH SCROLL =====
+    const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smooth: true
+    });
+    function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    // ===== PRELOADER =====
+    const preloader = document.querySelector('.preloader');
+    const preloaderBar = document.querySelector('.preloader-bar');
+
+    gsap.to(preloaderBar, {
+        width: '100%',
+        duration: 1.2,
+        ease: 'expo.inOut',
+        onComplete: () => {
+            gsap.to(preloader, {
+                yPercent: -100,
+                duration: 0.8,
+                ease: 'power4.inOut',
+                onComplete: () => {
+                    preloader.style.display = 'none';
+                    animateCover();
+                }
+            });
+        }
+    });
+
+    // ===== COVER ANIMATION =====
+    function animateCover() {
+        gsap.to('.word-inner', {
+            y: '0%',
+            duration: 1.4,
+            ease: 'power3.out',
+            stagger: 0.08
+        });
+        gsap.to('#cover-desc', {
+            opacity: 1,
+            duration: 1,
+            delay: 0.5,
+            ease: 'power2.out'
+        });
+        gsap.to('#cover-meta', {
+            opacity: 1,
+            duration: 1,
+            delay: 0.7,
+            ease: 'power2.out'
+        });
+    }
+
+    // ===== STRATEGY ITEMS =====
+    gsap.utils.toArray('.strategy-item').forEach((item, i) => {
+        gsap.from(item, {
+            y: 40,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            },
+            delay: i * 0.05
+        });
+    });
+
+    // ===== BRAND ITEMS =====
+    gsap.utils.toArray('.brand-item').forEach((item) => {
+        gsap.from(item, {
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            }
+        });
+    });
+
+    // ===== HOMEPAGE REVEALS =====
+    gsap.utils.toArray('.hp-reveal').forEach((item) => {
+        gsap.from(item, {
+            y: 30,
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 88%',
+                toggleActions: 'play none none none'
+            }
+        });
+    });
+
+    // ===== SERVICE PAGE REVEALS =====
+    gsap.utils.toArray('.sp-reveal').forEach((item) => {
+        gsap.from(item, {
+            y: 30,
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 88%',
+                toggleActions: 'play none none none'
+            }
+        });
+    });
+
+    // ===== ROLLOUT ITEMS =====
+    gsap.utils.toArray('.rollout-item').forEach((item) => {
+        gsap.from(item, {
+            y: 40,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            }
+        });
+    });
+
+    // ===== UX ITEMS =====
+    gsap.utils.toArray('.ux-item').forEach((item, i) => {
+        gsap.from(item, {
+            y: 30,
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 88%',
+                toggleActions: 'play none none none'
+            },
+            delay: i * 0.08
+        });
+    });
+
+    // ===== COUNTER ANIMATION =====
+    gsap.utils.toArray('.counter').forEach((counter) => {
+        const target = parseInt(counter.dataset.target);
+        const obj = { val: 0 };
+        gsap.to(obj, {
+            val: target,
+            duration: 2,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: counter,
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            },
+            onUpdate: () => {
+                counter.textContent = Math.round(obj.val).toLocaleString();
+            }
+        });
+    });
+
+    // ===== PARALLAX (subtle) =====
+    gsap.utils.toArray('.light-hero-bg img, .hero-bg img').forEach((img) => {
+        gsap.to(img, {
+            yPercent: 15,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: img.parentElement.parentElement,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true
+            }
+        });
+    });
+
+    // ===== FAQ TOGGLE =====
+    function toggleFaq(el) {
+        const item = el.parentElement;
+        const wasActive = item.classList.contains('active');
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('active'));
+        // Toggle current
+        if (!wasActive) item.classList.add('active');
+    }
+
+    // ===== IMAGE LOADING =====
+    document.querySelectorAll('img').forEach(img => {
+        if (img.complete) img.classList.add('loaded');
+    });
+</script>
+</body>
+</html>
